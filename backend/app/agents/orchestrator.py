@@ -1,6 +1,6 @@
 import json
 from pathlib import Path
-from typing import List
+from typing import List, Literal
 
 from groq import Groq
 
@@ -52,11 +52,29 @@ def load_skills(skill_names: List[str]) -> str:
     return "\n\n---\n\n".join(parts)
 
 
-def run_agent(prompt: str, skills: List[str], use_code_mode: bool = True) -> str:
-    if not settings.GROQ_API_KEY:
-        return "GROQ_API_KEY is not set. Add it to backend/.env to run the agent."
+def run_agent(
+    prompt: str,
+    skills: List[str],
+    use_code_mode: bool = True,
+    provider: Literal["groq", "openrouter"] = "groq",
+) -> str:
+    if provider == "openrouter":
+        api_key = settings.OPENROUTER_API_KEY or settings.GROQ_API_KEY
+        model = (
+            settings.OPENROUTER_MODEL
+            if settings.OPENROUTER_API_KEY
+            else settings.GROQ_MODEL
+        )
+        if not api_key:
+            return "Set OPENROUTER_API_KEY or GROQ_API_KEY in backend/.env to run the agent."
+        client = Groq(api_key=api_key, base_url="https://openrouter.ai/api/v1")
+    else:
+        api_key = settings.GROQ_API_KEY
+        model = settings.GROQ_MODEL
+        if not api_key:
+            return "GROQ_API_KEY is not set. Add it to backend/.env to run the agent."
+        client = Groq(api_key=api_key)
 
-    client = Groq(api_key=settings.GROQ_API_KEY)
     system_prompt = load_skills(skills)
     if use_code_mode:
         system_prompt += "\n\n" + CODE_MODE_SYSTEM_ADDENDUM
@@ -68,7 +86,7 @@ def run_agent(prompt: str, skills: List[str], use_code_mode: bool = True) -> str
 
     for _ in range(5):  # tool-call iterations
         kwargs = {
-            "model": settings.GROQ_MODEL,
+            "model": model,
             "messages": messages,
             "temperature": 0.3,
         }

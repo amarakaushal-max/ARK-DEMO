@@ -362,6 +362,33 @@ export default function Resume() {
                   </div>
                 </div>
               )}
+              {done && (
+                <div style={{ marginTop: '14px' }}>
+                  <small style={{ fontWeight: '600', color: '#555' }}>
+                    Role skill references · Roadmap.sh
+                  </small>
+                  {tailoredData.roadmap_sources?.length ? (
+                    <ul style={{ margin: '6px 0 0', paddingLeft: '18px' }}>
+                      {tailoredData.roadmap_sources.map((source, index) => (
+                        <li key={`${source.url}-${index}`} style={{ marginBottom: '6px' }}>
+                          <a href={source.url} target="_blank" rel="noopener noreferrer">
+                            {source.title}
+                          </a>
+                          {source.snippet && (
+                            <div style={{ color: '#666', fontSize: '11px', marginTop: '2px' }}>
+                              {source.snippet}
+                            </div>
+                          )}
+                        </li>
+                      ))}
+                    </ul>
+                  ) : (
+                    <div className="empty-s" style={{ marginTop: '4px' }}>
+                      No role-specific Roadmap.sh reference was found; role skill gaps are not source-verified.
+                    </div>
+                  )}
+                </div>
+              )}
             </section>
 
             <section className="ask rsc">

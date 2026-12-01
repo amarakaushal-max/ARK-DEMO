@@ -45,6 +45,12 @@ class SuggestionItem(BaseModel):
     course: bool = False
 
 
+class RoadmapSource(BaseModel):
+    title: str
+    url: str
+    snippet: str = ""
+
+
 class ResumeTailorResponse(BaseModel):
     id: int
     aimed_role: str
@@ -56,6 +62,7 @@ class ResumeTailorResponse(BaseModel):
     bullet_improvements: List[Dict[str, str]]
     suggestions: List[SuggestionItem]
     full_tailored_text: str
+    roadmap_sources: List[RoadmapSource] = Field(default_factory=list)
 
 
 class SaveTailoredResumeRequest(BaseModel):
